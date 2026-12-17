@@ -28,7 +28,8 @@ class Job(unittest.TestCase):
     def setUp(self):
         temp=tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        self.root=Path(temp.name)
+        # Windows can give TEMP a short (8.3) alias. Use the exact path recorded by handoff.start.
+        self.root=Path(temp.name).resolve(strict=True)
         self.a=self.root/'原稿.docx'
         self.b=self.root/'候选.docx'
         self.t=self.root/'模板.docx'
@@ -329,7 +330,7 @@ class Job(unittest.TestCase):
         args=SimpleNamespace(folder=job,candidate=dest,report=report,replace=self.a,new=None)
         lock=self.a.with_name('~$'+self.a.name)
         lock.write_text('busy')
-        with self.assertRaises(ValueError):handoff.deliver(args)
+        with self.assertRaisesRegex(ValueError, 'Office owner file found'):handoff.deliver(args)
         self.assertEqual(guard.digest(src),guard.digest(self.a))
         lock.unlink()
         with contextlib.redirect_stdout(StringIO()):handoff.deliver(args)
