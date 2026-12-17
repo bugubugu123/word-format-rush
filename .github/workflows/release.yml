@@ -1,0 +1,73 @@
+name: Verify and package Word Format Rush
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: python -I -B -X utf8 -m unittest discover -s tests -v
+  release:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'bugubugu123/word-format-rush' && github.ref == 'refs/heads/main'
+    needs: tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: word-format-rush-stable
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - name: Build and test the exact distribution
+        shell: bash
+        run: |
+          python -I -B -X utf8 - <<'PY'
+          from pathlib import Path
+          import sys, zipfile, tempfile, subprocess
+          sys.path.insert(0, str(Path('scripts').resolve()))
+          import update_skill as U
+          from install_guard import SKILL
+          from release_bundle import extract, sha
+          from check_update import normalized
+          version = normalized(Path('VERSION').read_text().strip())
+          assert Path('RELEASE_NOTES.md').read_text().splitlines()[0].split()[1] == 'v'+version
+          target = Path('dist') / (SKILL+'-v'+version+'.zip')
+          target.parent.mkdir()
+          files = subprocess.check_output(['git','ls-files','-z']).decode().split('\0')
+          with zipfile.ZipFile(target,'x',zipfile.ZIP_DEFLATED) as z:
+              for name in sorted(filter(None,files)):
+                  if Path(name).is_symlink():
+                      raise ValueError(name)
+                  z.write(name, SKILL+'/'+name)
+          data = target.read_bytes()
+          with tempfile.TemporaryDirectory() as tmp:
+              root = Path(tmp).resolve()/SKILL
+              expected = extract(data,root,version)
+              U._validate(root,version,expected)
+          Path('dist/SHA256SUMS.txt').write_text(sha(data)+'  '+target.name+'\n',encoding='ascii')
+          PY
+      - name: Publish a new stable version only on manual dispatch
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="$(tr -d '\r\n' < VERSION)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$version"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release already exists. Preserving it."
+            exit 0
+          fi
+          gh release create "$tag" "dist/word-format-rush-$tag.zip" dist/SHA256SUMS.txt --target "$GITHUB_SHA" --title "$tag — Word Format Rush" --notes-file RELEASE_NOTES.md --latest
