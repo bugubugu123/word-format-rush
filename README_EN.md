@@ -1,5 +1,11 @@
 # Word Format Rush
 
+[![Latest stable release](https://badgen.net/github/release/bugubugu123/word-format-rush/stable?label=Latest%20release&color=e46e29)](https://github.com/bugubugu123/word-format-rush/releases/latest)
+[![Total release asset downloads](https://badgen.net/github/assets-dl/bugubugu123/word-format-rush/total?label=Release%20asset%20downloads&color=a4a61d)](https://github.com/bugubugu123/word-format-rush/releases)
+[![License](https://img.shields.io/github/license/bugubugu123/word-format-rush)](LICENSE)
+[![Windows platform](https://img.shields.io/badge/Platform-Windows-0078D4)](#requirements)
+[![Tests](https://img.shields.io/github/actions/workflow/status/bugubugu123/word-format-rush/release.yml?branch=main&event=push&label=Tests&logo=github)](https://github.com/bugubugu123/word-format-rush/actions/workflows/release.yml)
+
 **For when your boss says, “Just make this document match that template. Quickly.”**
 
 [简体中文](README.md) · [English](README_EN.md)
@@ -59,6 +65,8 @@ Here are some example prompts:
 > Check figure/table numbers and references for duplicates, gaps, and incorrect order. Keep continued-table numbering and external standard identifiers unchanged.
 
 **Recommended workflow:** inspect the rules → confirm the editing scope → save a new document → review differences.
+
+<a name="requirements"></a>
 
 ## 🛠️ Requirements
 

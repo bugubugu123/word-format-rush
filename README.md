@@ -1,5 +1,11 @@
 # Word Format Rush｜Word 紧急排版
 
+[![最新正式发行版本](https://badgen.net/github/release/bugubugu123/word-format-rush/stable?label=Latest%20release&color=e46e29)](https://github.com/bugubugu123/word-format-rush/releases/latest)
+[![发行附件累计下载次数](https://badgen.net/github/assets-dl/bugubugu123/word-format-rush/total?label=Release%20asset%20downloads&color=a4a61d)](https://github.com/bugubugu123/word-format-rush/releases)
+[![开源许可证](https://img.shields.io/github/license/bugubugu123/word-format-rush)](LICENSE)
+[![Windows 运行环境](https://img.shields.io/badge/Platform-Windows-0078D4)](#requirements)
+[![测试状态](https://img.shields.io/github/actions/workflow/status/bugubugu123/word-format-rush/release.yml?branch=main&event=push&label=Tests&logo=github)](https://github.com/bugubugu123/word-format-rush/actions/workflows/release.yml)
+
 **专治“照着这个模板，把那个文件的格式改一下，尽快”。**
 
 [简体中文](README.md) · [English](README_EN.md)
@@ -59,6 +65,8 @@
 > 只核对图号、表号及正文引用，检查重号、跳号和倒序。续表沿用主表编号，外部规范自带编号不要修改。
 
 **建议：** 对正式提交的稿件，优先采用“分析规则 → 确认修改范围 → 生成新文件 → 检查差异”的流程。
+
+<a name="requirements"></a>
 
 ## 🛠️ 运行环境
 
